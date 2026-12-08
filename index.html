@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runit on Parabola</title>
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zariep.com/runit-parabola/">
+<meta property="og:title" content="Runit on Parabola GNU/Linux-libre">
+<meta property="og:description" content="Experimental runit repository for Parabola GNU/Linux-libre (x86_64) with packages sourced from Artix Linux.">
+<meta property="og:image" content="https://zariep.com/runit-parabola/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Runit on Parabola GNU/Linux-libre repository preview">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Runit on Parabola GNU/Linux-libre">
+<meta name="twitter:description" content="Experimental runit repository for Parabola GNU/Linux-libre (x86_64) with packages sourced from Artix Linux.">
+<meta name="twitter:image" content="https://zariep.com/runit-parabola/preview.jpg">
+
+<style>
+
+/* Color scheme */
+:root {
+	--slate: #3f556a;
+	--on-slate: #eee;
+
+	color-scheme: light;
+	--bg: #eee;
+	--card: #fff;
+	--text: #222;
+	--muted: #666;
+	--border: #ddd;
+	--code: #ccc;
+	--accent: #404060;
+	--link: #2c4a99;
+}
+
+:root:has(#theme:checked) {
+	color-scheme: dark;
+	--bg: #1a1a1a;
+	--card: #111;
+	--text: #eee;
+	--muted: #999;
+	--border: #333;
+	--code: #222;
+	--accent: var(--slate);
+	--link: #9db4f0;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--bg: #1a1a1a;
+		--card: #111;
+		--text: #eee;
+		--muted: #999;
+		--border: #333;
+		--code: #222;
+		--accent: var(--slate);
+		--link: #9db4f0;
+	}
+
+	:root:has(#theme:checked) {
+		color-scheme: light;
+		--bg: #eee;
+		--card: #fff;
+		--text: #222;
+		--muted: #666;
+		--border: #ddd;
+		--code: #ccc;
+		--accent: #404060;
+		--link: #2c4a99;
+	}
+}
+
+/* Layout  */
+body {
+	margin: 0;
+	font: 16px/1.6 system-ui, sans-serif;
+	background: var(--bg);
+	color: var(--text);
+}
+
+a { color: var(--link); }
+small { color: var(--muted); }
+
+header, footer {
+	background: var(--slate);
+	color: var(--on-slate);
+}
+
+header {
+	text-align: center;
+	padding: 1px;
+}
+
+footer { padding: 0.5rem 8rem 0.5rem 0.5rem; }
+footer a { color: inherit; }
+
+main {
+	max-width: 90%;
+	margin: auto;
+	padding-bottom: 64px;
+}
+
+section {
+	background: var(--card);
+	border: 1px solid var(--border);
+	padding: 0 20px 12px;
+	margin-top: 20px;
+}
+
+h2, h3 {
+	font-size: 1.2rem;
+	margin: 1em 0;
+	border-bottom: 2px solid var(--accent);
+	padding-bottom: 4px;
+}
+
+.setup > h2 {
+	font-size: 1.5rem;
+	border: 0;
+}
+
+.note {
+	background: var(--border);
+	border-left: 0.3rem solid var(--accent);
+	padding: 0.5rem;
+	font-weight: bold;
+}
+
+.toggle {
+	z-index: 1;
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	padding: 6px 14px;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 20px;
+	cursor: pointer;
+	user-select: none;
+}
+
+/* Code blocks */
+pre {
+	background: var(--code);
+	padding: 10px;
+	overflow-x: auto;
+}
+
+.pre-wrap { position: relative; }
+.pre-wrap pre { padding-right: 4.5rem; }
+
+.copy-btn {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	padding: 2px 8px;
+	font: 12px/1.4 system-ui, sans-serif;
+	background: var(--card);
+	color: var(--text);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.copy-btn:hover { border-color: var(--accent); }
+
+/*  Package search */
+input[type=search] {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 8px;
+	font: inherit;
+	background: var(--bg);
+	color: var(--text);
+	border: 1px solid var(--border);
+}
+
+#results {
+	list-style: none;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-auto-rows: 8.5rem;
+	gap: 10px;
+	max-height: calc(3 * 8.5rem + 20px);
+	overflow-y: auto;
+}
+
+#results li {
+	border: 1px solid var(--border);
+	padding: 8px 10px;
+	overflow: auto;
+	overflow-wrap: anywhere;
+}
+
+/* Screenshots and credits */
+.gallery {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+}
+
+.gallery img {
+	display: block;
+	max-width: 96%;
+	max-height: 60vh;
+	margin: 12px auto;
+	border: 1px solid var(--border);
+}
+
+.credit-list {
+	display: flex;
+	gap: 1rem;
+}
+
+.credit-list figure {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	border: 1px solid var(--border);
+	padding: 0.75rem;
+}
+
+.credit-list a {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.75rem;
+	text-align: center;
+	text-decoration: none;
+	color: inherit;
+}
+
+.credit-list img {
+	max-width: 100%;
+	height: 64px;
+	object-fit: contain;
+}
+
+@media (max-width: 700px) {
+	#results { grid-template-columns: 1fr; }
+	.credit-list { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<label class="toggle"><input type="checkbox" id="theme" autocomplete="off"> Theme</label>
+
+<header>
+	<h1>Runit on Parabola GNU/Linux-libre</h1>
+</header>
+
+<main>
+<section>
+	<h2>About</h2>
+	<p>Experimental/non-official runit repository with packages taken from Artix Linux. Use with caution.</p>
+	<p class="note">This repository supports x86_64 only.</p>
+	<p class="note">You must have an OpenRC setup, thus nonsystemd repo enabled.</p>
+</section>
+
+<section class="setup">
+	<h2>Setup</h2>
+	<h3>Add the repository</h3>
+	<p>Add to <code>/etc/pacman.conf</code>:</p>
+<pre>[runit-parabola]
+SigLevel = Required DatabaseOptional
+Server = https://zariep.com/runit-parabola/repo</pre>
+
+	<h3>Add the keyring</h3>
+<pre>curl -LO https://zariep.com/runit-parabola/runit-parabola.gpg</pre>
+<pre>sudo pacman-key --add runit-parabola.gpg</pre>
+<pre>sudo pacman-key --lsign-key EC666E5162A692766DE05D5BFEC3748D1F9916CB</pre>
+
+	<h3>Install Runit</h3>
+	<p>Simply install <code>runit</code> and <code>openrc-dummy</code>:</p>
+<pre>sudo pacman -Syu runit openrc-dummy</pre>
+	<p class="note">Your openrc packages will now be useless, please replace them with actual -runit packages from the <code>[runit-parabola]</code> repository.</p>
+</section>
+
+<section>
+	<h2>How it works</h2>
+	<ol>
+		<li>The build script selects <code>runit</code>, <code>runit-rc</code>, <code>artix-cgroups</code> and every <code>*-runit</code> package from Artix.</li>
+		<li>pacman downloads them and verifies their signatures.</li>
+		<li>A license allowlist filters the packages. Packages with no declared license are also accepted (they are mostly script-only packages).</li>
+		<li>It builds <code>openrc-dummy</code>, which satisfies <code>openrc</code> dependencies, replaces <code>openrc</code> and points <code>openrc-init</code> to <code>runit-init</code>.</li>
+		<li>The packages and repository database are signed and published here.</li>
+	</ol>
+	<p class="note">The base system is not overwritten. It remains Parabola, keeping its rules, repositories, OS release, and kernel. This is only a complementary repository.</p>
+</section>
+
+<section id="searchpackage" hidden>
+	<h2>Search packages</h2>
+	<input id="q" type="search" placeholder="Package name or description" aria-label="Search packages" disabled>
+	<p><small id="status" role="status">Loading database…</small></p>
+	<ul id="results"></ul>
+</section>
+
+<section>
+	<h2>Screenshots</h2>
+	<div class="gallery">
+		<a href="img/1.webp" target="_blank"><img src="img/1.webp" alt="Screenshot 1"></a>
+		<a href="img/2.webp" target="_blank"><img src="img/2.webp" alt="Screenshot 2"></a>
+	</div>
+</section>
+
+<section>
+	<h2>Credits</h2>
+	<div class="credit-list">
+		<figure>
+			<a href="https://artixlinux.org" target="_blank" rel="noopener">
+				<img src="https://upload.wikimedia.org/wikipedia/commons/7/70/Artix_logo.svg" alt="">
+				<figcaption>Artix Linux</figcaption>
+			</a>
+		</figure>
+		<figure>
+			<a href="https://www.parabola.nu" target="_blank" rel="noopener">
+				<img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Parabola_Gnu_Linux-libre_icon.svg" alt="">
+				<figcaption>Parabola GNU/Linux-libre</figcaption>
+			</a>
+		</figure>
+		<figure>
+			<a href="https://zariep.com" target="_blank" rel="noopener">
+				<img src="https://github.com/itszariep.png" alt="">
+				<figcaption>ItsZariep</figcaption>
+			</a>
+		</figure>
+	</div>
+	<p class="note">All packages, except openrc-dummy (which is part of this project script), come from the Artix repository, with credit belonging to their respective authors and maintainers.</p>
+</section>
+</main>
+
+<footer>
+	<div>Project by ItsZariep, 2026</div>
+	<div>This project is Open Source, see <a href="https://github.com/ItsZariep/runit-parabola" target="_blank" rel="noopener">Source Code</a></div>
+</footer>
+
+<script>
+// @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&dn=gpl-3.0.txt GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 ItsZariep
+
+const DB_URL = "repo/runit-parabola.db";
+
+function addCopyButtons() {
+	document.querySelectorAll("pre").forEach(pre => {
+		const wrap = document.createElement("div");
+		wrap.className = "pre-wrap";
+		pre.replaceWith(wrap);
+
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = "copy-btn";
+		btn.textContent = "Copy";
+		btn.onclick = async () => {
+			try {
+				await navigator.clipboard.writeText(pre.textContent);
+				btn.textContent = "Copied!";
+			} catch {
+				btn.textContent = "Failed";
+			}
+			setTimeout(() => btn.textContent = "Copy", 1500);
+		};
+
+		wrap.append(pre, btn);
+	});
+}
+
+// Reads an uncompressed tar and returns one object per package "desc" file
+function parseDb(buf) {
+	const dec = new TextDecoder();
+	const str = (o, n) => dec.decode(buf.subarray(o, o + n)).split("\0")[0];
+	const pkgs = [];
+	let longName = null;
+	for (let o = 0; o + 512 <= buf.length && buf[o];) {
+		const size = parseInt(str(o + 124, 12), 8) || 0;
+		const type = str(o + 156, 1);
+		const body = () => dec.decode(buf.subarray(o + 512, o + 512 + size));
+		if (type === "x") {
+			longName = body().match(/ path=(.*)\n/)?.[1] ?? null;
+		} else {
+			const name = longName ?? str(o, 100);
+			longName = null;
+			if (name.endsWith("/desc")) {
+				const p = {};
+				for (const block of body().split("\n\n")) {
+					const [key, ...values] = block.trim().split("\n");
+					if (key) p[key.replaceAll("%", "")] = values.join(", ");
+				}
+				pkgs.push(p);
+			}
+		}
+		o += 512 + Math.ceil(size / 512) * 512;
+	}
+	return pkgs.sort((a, b) => a.NAME.localeCompare(b.NAME));
+}
+
+async function loadPackages() {
+	const q = document.getElementById("q");
+	const status = document.getElementById("status");
+	const list = document.getElementById("results");
+	document.getElementById("searchpackage").hidden = false;
+
+	try {
+		const res = await fetch(DB_URL, { cache: "no-cache" });
+		if (!res.ok) throw new Error("HTTP " + res.status);
+		const stream = res.body.pipeThrough(new DecompressionStream("gzip"));
+		const pkgs = parseDb(new Uint8Array(await new Response(stream).arrayBuffer()));
+
+		const render = () => {
+			const term = q.value.trim().toLowerCase();
+			const hits = pkgs.filter(p => `${p.NAME} ${p.DESC ?? ""}`.toLowerCase().includes(term));
+			list.replaceChildren(...hits.map(p => {
+				const li = document.createElement("li");
+				const a = document.createElement("a");
+				a.href = "repo/" + encodeURIComponent(p.FILENAME);
+				a.textContent = p.NAME;
+				const info = document.createElement("small");
+				info.textContent = ` ${p.VERSION} (${p.ARCH})`;
+				const desc = document.createElement("div");
+				desc.textContent = p.DESC ?? "";
+				li.append(a, info, desc);
+				return li;
+			}));
+			status.textContent = `${hits.length} of ${pkgs.length} packages`;
+		};
+
+		q.disabled = false;
+		q.addEventListener("input", render);
+		render();
+	} catch (e) {
+		status.textContent = "Could not load the package database: " + e.message;
+	}
+}
+
+addCopyButtons();
+loadPackages();
+// @license-end
+</script>
+</body>
+</html>
